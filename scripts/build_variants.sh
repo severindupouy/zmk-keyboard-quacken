@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Builds the 8 firmware variants of one target/layout/OS and zips them.
-# Run from the root of a west workspace separate from this repo, initialized from a copy
-# of its config/: `mkdir ws && cp -R <quacken>/config ws/ && cd ws && west init -l config && west update`.
+# Run from the root of a west workspace, which scripts/workspace.sh can create.
 # Output: $OUT_DIR/zmk_quacken_[<QUACKEN_VERSION>_]<target>_<layout>.<os>.zip, holding a folder of the same name
 set -euo pipefail
 

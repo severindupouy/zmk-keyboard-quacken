@@ -1,4 +1,5 @@
 /zip
-/zmk
+/workspace
+/.venv
 /*.uf2
 /zmk_quacken*

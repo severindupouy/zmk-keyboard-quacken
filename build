@@ -41,7 +41,7 @@ test)
 	echo "    - zero: Quacken Zero 25.07+ / SparkFun Pro Micro RP2040"
 	echo "    - test: dummy tester shield / SparkFun Pro Micro RP2040"
 	echo
-	echo "[optional_C++_flags] are defined in keymaps/quacken.keymap:"
+	echo "[optional_C++_flags] are the Ækeynox options (include/aekeynox/settings.h):"
 	echo "    - layout (qwerty by default): KB_LAYOUT_{ERGOL,AZERTY,QWERTY_LAFAYETTE...}"
 	echo "    - hold-taps (HRM by default): HT_{NONE,THUMB_TAPS,HOME_ROW_MODS}  "
 	echo "    - options: VIM_NAVIGATION, LEFT_HAND_SPACE, HRM_SHIFT, MACOS"
@@ -50,20 +50,14 @@ test)
 	;;
 esac
 
-# ensure we have a symlink to a proper ZMK setup
-SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
-ZMK_APP_DIR=$SCRIPT_DIR/zmk/app
-if [ ! -d $ZMK_APP_DIR ]; then
-	echo "Expecting a 'zmk' symlink to your local ZMK/Zephyr setup. Aborting."
-	exit 1
-fi
+# setup_workspace moves to the workspace root. SCRIPT_DIR is the root of this repo.
+source "$(dirname -- "${BASH_SOURCE[0]}")/scripts/workspace.sh"
+setup_workspace
 
 # build
-cd $ZMK_APP_DIR
-source ../.venv/bin/activate
-west build $PRISTINE $USB_LOGGING $ZMK_STUDIO_SNIPPET $BOARD -- $SHIELD \
+west build $PRISTINE $USB_LOGGING $ZMK_STUDIO_SNIPPET -s zmk/app -d build $BOARD -- $SHIELD \
 	$ZMK_STUDIO_CMAKE \
-	-DKEYMAP_FILE="$SCRIPT_DIR/keymaps/quacken.keymap" \
+	-DKEYMAP_FILE="$SCRIPT_DIR/config/quacken.keymap" \
 	-DZMK_EXTRA_MODULES="$SCRIPT_DIR" \
 	-DDTS_EXTRA_CPPFLAGS="$CPP_FLAGS" && {
 
@@ -72,5 +66,5 @@ west build $PRISTINE $USB_LOGGING $ZMK_STUDIO_SNIPPET $BOARD -- $SHIELD \
 	echo
 	echo "Successfully generated: $OUTPUT_FILE"
 	echo "                        \\_o<"
-	# check $ZMK_APP_DIR/build/zephyr/.config
+	# check $WORKSPACE/build/zephyr/.config
 }

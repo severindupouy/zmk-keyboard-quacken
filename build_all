@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Local build of the release firmwares for one target and layout, PC and Mac.
-# Run from the root of a west workspace separate from this repo, initialized from a copy
-# of its config/: `mkdir ws && cp -R <quacken>/config ws/ && cd ws && west init -l config && west update`.
+# The zip archives are written to $OUT_DIR, the root of this repo by default.
 set -euo pipefail
 
 if [ $# -ne 2 ]; then
@@ -11,7 +10,11 @@ if [ $# -ne 2 ]; then
 	exit 1
 fi
 
-SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+# setup_workspace moves to the workspace root. SCRIPT_DIR is the root of this repo.
+source "$(dirname -- "${BASH_SOURCE[0]}")/scripts/workspace.sh"
+setup_workspace
+
+export OUT_DIR=${OUT_DIR:-$SCRIPT_DIR}
 for os in pc mac; do
 	"$SCRIPT_DIR/scripts/build_variants.sh" "$1" "$2" "$os"
 done

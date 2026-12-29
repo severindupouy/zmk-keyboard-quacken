@@ -93,9 +93,10 @@ especially for debugging purposes.
 
 ### Setup
 
-We need [a local ZMK clone with its Zephyr toolchain][toolchain].
-This requires about 15GB of disk space: 10GB for the Zephyr SDK,
-5GB for ZMK/Zephyr and their dependencies.
+We need [the Zephyr toolchain][toolchain] and a west workspace with ZMK,
+Zephyr and Ækeynox at the versions set in `config/west.yml`.
+This requires about 6GB of disk space: 1.5GB for the Zephyr SDK,
+4.5GB for ZMK/Zephyr and their dependencies.
 
 First [install all host Zephyr dependencies][dependencies]
 — for Ubuntu it’d be:
@@ -111,42 +112,21 @@ sudo apt install --no-install-recommends \
 [dependencies]: https://docs.zephyrproject.org/latest/develop/getting_started/index.html#install-dependencies
 
 Make sure [uv](https://docs.astral.sh/uv/) is installed,
-then proceed with ZMK:
+then install everything else with this command (it takes a while):
 
 ```bash
-# clone ZMK
-git clone https://github.com/zmkfirmware/zmk.git
-cd zmk
-
-# activate a venv, install west + ZMK dependencies
-uv init
-uv add west
-source .venv/bin/activate
-west init -l app
-west update  # this installs Zephyr and other ZMK stuff (takes a while)
-
-# install Zephyr's dependencies and SDK
-cd zephyr
-uv pip install -r scripts/requirements-base.txt
-uv pip install protobuf grpcio-tools
-west sdk install -b .. # (this takes a while)
+./scripts/workspace.sh
 ```
 
-The last line will install the SDK directly in the ZMK directory.
-As this SDK takes about 10 GB of disk space, if you want to
-reuse it easily across projects, you might prefer to install it
-in your $HOME directory instead, like this:
-```
-west sdk install
-```
-
-When done, symlink the ZMK folder in the local `zmk-keyboard-quacken` folder,
-so that the build script can use this ZMK/Zephyr setup:
+This installs the ARM compiler of the Zephyr SDK, the one the Quacken keyboards need.
+To reuse the SDK for other keyboards, set `SDK_TOOLCHAINS` to the compilers you want,
+or to `all` (about 10GB):
 
 ```bash
-cd /path/to/zmk-keyboard-quacken
-ln -s /path/to/zmk .
+SDK_TOOLCHAINS="arm-zephyr-eabi riscv64-zephyr-elf" ./scripts/workspace.sh
 ```
+
+See [`scripts/workspace.sh`](scripts/workspace.sh) for the details.
 
 ### Build
 
@@ -157,7 +137,7 @@ Once the ZMK/Zephyr toolchain is set, the Quacken firmware is built as follows:
 ```
 
 - `flex` or `zero` relates to the Quacken variant in use
-- `optional_C++_flags` enables keymap options defined in `keymap/quacken.keymap`
+- `optional_C++_flags` enables the Ækeynox options defined in `include/aekeynox/settings.h`
 
 Examples:
 
@@ -181,9 +161,8 @@ after flashing, you can track the USB logs for every keypress on a serial monito
 
 You may also comment out the `PRISTINE` line in the `build` script to enable incremental builds.
 
-Note: local builds use the `zmk` tree, no matter what’s specified in the
-`config/west.yml` file (which is used by GitHub Actions). Remember to run a
-`west update` when modifying the `zmk` tree (e.g. checking out another branch/commit).
+Note: local builds use the versions set in `config/west.yml`, like GitHub Actions:
+each build updates the `workspace` folder accordingly.
 
 
 ## Flash
